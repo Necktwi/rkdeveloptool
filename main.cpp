@@ -1,3 +1,4 @@
+#include <vector>
 /*
  * (C) Copyright 2017 Fuzhou Rockchip Electronics Co., Ltd
  * Seth Liu 2017.03.01
@@ -693,7 +694,8 @@ void create_gpt_buffer(u8 *gpt, PARAM_ITEM_VECTOR &vecParts, CONFIG_ITEM_VECTOR 
 	/*3.gpt partition entry*/
 	memset(gpt + 2 * SECTOR_SIZE, 0, 32 * SECTOR_SIZE);
 	for (i = 0; i < vecParts.size(); i++) {
-		gen_rand_uuid(gptEntry->partition_type_guid.raw);
+ 		static const u8 linux_data_guid[16] = {0xaf, 0x3d, 0xc6, 0x0f, 0x83, 0x84, 0x72, 0x47, 0x8e, 0x79, 0x3d, 0x69, 0xd8, 0x47, 0x7d, 0xe4};
+		memcpy(gptEntry->partition_type_guid.raw, linux_data_guid, 16);
 		gen_rand_uuid(gptEntry->unique_partition_guid.raw);
 		gptEntry->starting_lba = cpu_to_le64(vecParts[i].uiItemOffset);
 		gptEntry->ending_lba = cpu_to_le64(gptEntry->starting_lba + vecParts[i].uiItemSize - 1);
@@ -2560,7 +2562,7 @@ bool read_lba(STRUCT_RKDEVICE_DESC &dev, UINT uiBegin, UINT uiLen, char *szFile)
 	int iRet;
 	UINT iTotalRead = 0,iRead = 0;
 	int nSectorSize = 512;
-	BYTE pBuf[nSectorSize * DEFAULT_RW_LBA];
+	std::vector<BYTE> vBuf(nSectorSize * DEFAULT_RW_LBA); BYTE *pBuf = vBuf.data();
 	pComm =  new CRKUsbComm(dev, g_pLogObject, bRet);
 	if (bRet) {
 		if(szFile) {
@@ -2932,7 +2934,7 @@ bool write_lba(STRUCT_RKDEVICE_DESC &dev, UINT uiBegin, char *szFile)
 	UINT iWrite = 0, iRead = 0;
 	UINT uiLen;
 	int nSectorSize = 512;
-	BYTE pBuf[nSectorSize * DEFAULT_RW_LBA];
+	std::vector<BYTE> vBuf(nSectorSize * DEFAULT_RW_LBA); BYTE *pBuf = vBuf.data();
 	
 
 	pComm =  new CRKUsbComm(dev, g_pLogObject, bRet);

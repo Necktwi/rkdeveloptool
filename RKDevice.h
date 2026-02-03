@@ -6,7 +6,9 @@
 #include "DefineHeader.h"
 
 #define SECTOR_SIZE 512
+#ifndef PAGE_SIZE
 #define PAGE_SIZE 2048
+#endif
 #define SPARE_SIZE 16
 #define CHIPINFO_LEN 16
 #define IDBLOCK_TOP 50
